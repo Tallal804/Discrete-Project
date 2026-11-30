@@ -46,3 +46,10 @@ def null_model_counts(edges, count_fn, num_networks, attempts, seed):
         check_degrees(edges, random_edges)
         all_counts.append(count_fn(random_edges))
     return all_counts
+
+
+def mean_and_pstd(values):
+    n = len(values)
+    mean = sum(values) / n
+    variance = sum((x - mean) ** 2 for x in values) / n
+    return mean, math.sqrt(variance)
