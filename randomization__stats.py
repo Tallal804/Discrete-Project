@@ -53,3 +53,17 @@ def mean_and_pstd(values):
     mean = sum(values) / n
     variance = sum((x - mean) ** 2 for x in values) / n
     return mean, math.sqrt(variance)
+
+
+def z_score(real, mean, sigma):
+    if sigma == 0:
+        return 0.0
+    return (real - mean) / sigma
+
+
+def label_for(z):
+    if z > 2:
+        return "motif"
+    if z < -2:
+        return "anti-motif"
+    return "-"
