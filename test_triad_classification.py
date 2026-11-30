@@ -27,3 +27,36 @@ def testShapes():
     full = {(1, 2), (2, 1), (1, 3), (3, 1), (2, 3), (3, 2)}
     assert triad_class(1, 2, 3, full) == 13 
     print("OK: simple shapes")
+
+def testCodes():
+    for code in TABLE:
+        edges = makeEdges(code, [0, 1, 2])
+        assert triad_class(0, 1, 2, edges) == TABLE[code]
+    print("OK: all 13 class codes give the right class")
+
+
+def testOrder():
+    edges = {(1, 2), (2, 3), (3, 1)}
+    for first, second, third in permutations([1, 2, 3]):
+        assert triad_class(first, second, third, edges) == 9
+    print("OK: order of the nodes does not matter")
+
+
+def testOthers():
+    edges = {(1, 2), (2, 3), (3, 1), (3, 99), (99, 1), (7, 8)}
+    assert triad_class(1, 2, 3, edges) == 9
+    print("OK: edges outside the triad are ignored")
+
+
+def testErrors():
+    try:
+        triad_class(1, 2, 3, {(1, 2)}) 
+        assert False, "should have raised an error"
+    except ValueError:
+        pass
+    try:
+        triad_class(1, 1, 2, {(1, 2)})
+        assert False, "should have raised an error"
+    except ValueError:
+        pass
+    print("OK: bad input gives an error")
