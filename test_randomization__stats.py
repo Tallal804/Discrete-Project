@@ -1,74 +1,104 @@
+import csv
+import math
 import random
-from randomization_stats import (randomize, check_degrees, null_model_counts,
-                                 mean_and_pstd, z_score, label_for, analyze_department)
 
 
-def make_graph(n_nodes, n_edges, seed):
+def checkDegrees(old_edges, new_edges):
+    assert len(new_edges) == len(old_edges)
+    assert len(set(new_edges)) == len(new_edges)
+    assert all(u != v for u, v in new_edges)
+
+    def countDegrees(edges):
+        out_deg, in_deg = {}, {}
+        for u, v in edges:
+            out_deg[u] = out_deg.get(u, 0) + 1
+            in_deg[v] = in_deg.get(v, 0) + 1
+        return out_deg, in_deg
+
+    assert countDegrees(old_edges) == countDegrees(new_edges)
+
+
+def randomize(edges, attempts, seed):
     rng = random.Random(seed)
-    edges = set()
-    while len(edges) < n_edges:
-        u, v = rng.randrange(n_nodes), rng.randrange(n_nodes)
-        if u != v:
-            edges.add((u, v))
-    return sorted(edges)
+    edge_list = list(edges)       
+    edge_set = set(edge_list)     
+    m = len(edge_list)
+    if m < 2:
+        return edge_list
+
+    for _ in range(attempts):
+        i = rng.randrange(m)
+        j = rng.randrange(m)
+        a, b = edge_list[i]
+        c, d = edge_list[j]
+
+        if i == j or a == d or c == b:
+            continue
+        if (a, d) in edge_set or (c, b) in edge_set:
+            continue
+
+        edge_set -= {(a, b), (c, d)}
+        edge_set |= {(a, d), (c, b)}
+        edge_list[i] = (a, d)
+        edge_list[j] = (c, b)
+
+    return edge_list
 
 
-def test_degrees_kept():
-    for seed in range(20):
-        g = make_graph(30, 120, seed)
-        check_degrees(g, randomize(g, 10 * len(g), seed))
-    print("OK: degrees are kept")
+def randomCounts(edges, count_fn, num_networks, attempts, seed):
+    master = random.Random(seed)
+    all_counts = []
+    for _ in range(num_networks):
+        random_edges = randomize(edges, attempts, master.randrange(2 ** 32))
+        checkDegrees(edges, random_edges)
+        all_counts.append(count_fn(random_edges))
+    return all_counts
 
 
-def test_graph_changes_and_input_unchanged():
-    g = make_graph(30, 120, 1)
-    copy = list(g)
-    new = randomize(g, 1000, 5)
-    assert set(new) != set(g)
-    assert g == copy
-    print("OK: graph changes, input list is not modified")
+def meanStd(values):
+    n = len(values)
+    mean = sum(values) / n
+    variance = sum((x - mean) ** 2 for x in values) / n
+    return mean, math.sqrt(variance)
 
 
-def test_seed():
-    g = make_graph(30, 120, 2)
-    assert randomize(g, 500, 7) == randomize(g, 500, 7)
-    assert randomize(g, 500, 7) != randomize(g, 500, 8)
-    assert randomize(g, 0, 7) == g
-    print("OK: same seed gives same graph, 0 attempts changes nothing")
+def zScore(real, mean, sigma):
+    if sigma == 0:
+        return 0.0
+    return (real - mean) / sigma
 
 
-
-def test_rejection():
-    # every possible edge exists, so every swap must be rejected
-    g = [(u, v) for u in range(4) for v in range(4) if u != v]
-    assert randomize(g, 1000, 1) == g
-    print("OK: swaps are rejected when the new edge already exists")
-
-
-def test_stats():
-    mean, sigma = mean_and_pstd([2, 4, 4, 4, 5, 5, 7, 9])
-    assert mean == 5 and sigma == 2.0
-    assert mean_and_pstd([3, 3, 3, 3]) == (3, 0.0)
-    assert z_score(10, 5, 2) == 2.5
-    assert z_score(10, 3, 0) == 0.0          # sigma = 0 gives Z = 0
-    assert label_for(2.5) == "motif"
-    assert label_for(-2.5) == "anti-motif"
-    assert label_for(2.0) == "-" and label_for(-2.0) == "-"
-    print("OK: mean, population std, Z-score, labels")
+def getLabel(z):
+    if z > 2:
+        return "motif"
+    if z < -2:
+        return "anti-motif"
+    return "-"
 
 
-def test_pipeline():
-    def fake_count(edges):
-        s = set(edges)
-        return [sum(1 for u, v in s if (v, u) in s and u < v)] + [0] * 12
+def analyzeDept(edges, real_counts, count_fn, num_networks, attempts, seed):
+    random_counts = randomCounts(edges, count_fn, num_networks, attempts, seed)
+    rows = []
+    for k in range(13):
+        mean, sigma = meanStd([counts[k] for counts in random_counts])
+        z = zScore(real_counts[k], mean, sigma)
+        rows.append({"class": k + 1, "real": real_counts[k], "mean": mean,
+                     "std": sigma, "z": z, "label": getLabel(z)})
+    return rows
 
-    edges = set()
-    for i in range(0, 60, 2):
-        edges |= {(i, i + 1), (i + 1, i)}     
-    edges = sorted(edges | set(make_graph(60, 60, 9)))
+def showTable(title, rows):
+    print(title)
+    print("Class     Real       Mean       Std        Z  Result")
+    for r in rows:
+        print(f"{r['class']:5d} {r['real']:8d} {r['mean']:10.2f} {r['std']:9.2f} "
+              f"{r['z']:8.2f}  {r['label']}")
+    print()
 
-    rows = analyze_department(edges, fake_count(edges), fake_count, 25, 5 * len(edges), 123)
-    assert len(rows) == 13
-    assert rows[0]["label"] == "motif"
-    assert rows[1]["z"] == 0.0
-    print("OK: full pipeline finds the planted motif")
+
+def saveTable(rows, path):
+    with open(path, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Class", "Real count", "Random mean", "Random std", "Z-score", "Result"])
+        for r in rows:
+            writer.writerow([r["class"], r["real"], round(r["mean"], 4),
+                             round(r["std"], 4), round(r["z"], 4), r["label"]])

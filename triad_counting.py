@@ -1,15 +1,9 @@
-
-import csv
 from collections import defaultdict
-from pathlib import Path
 
 from triad_classification import triad_class
 
-R = 7099
-
 
 def countTriads(edges):
-   
     edge_set = {(u, v) for u, v in edges if u != v}
 
     neighbors = defaultdict(set)
@@ -19,13 +13,13 @@ def countTriads(edges):
 
     counts = [0] * 13
 
-  for v in neighbors:
+    for v in neighbors:
         nbrs = sorted(neighbors[v])
         for i in range(len(nbrs)):
             for j in range(i + 1, len(nbrs)):
                 u, w = nbrs[i], nbrs[j]
 
-                  closed = (u, w) in edge_set or (w, u) in edge_set
+                closed = (u, w) in edge_set or (w, u) in edge_set
                 if closed and v > min(u, w):
                     continue
 
@@ -33,16 +27,15 @@ def countTriads(edges):
 
     return counts
 
-
 def readCsvEdges(path):
-    """Read a department edge CSV (columns: sender, receiver)."""
+    import csv
     with open(path, newline="", encoding="utf-8") as file:
-        return [(int(row["sender"]), int(row["receiver"]))
-                for row in csv.DictReader(file)]
+        return [(int(r["sender"]), int(r["receiver"]))
+                for r in csv.DictReader(file)]
 
-    
+
 def findFile(name):
-    """Look next to this file first, then in the results folder."""
+    from pathlib import Path
     base = Path(__file__).resolve().parent
     for folder in (base, base / "results"):
         if (folder / name).exists():
@@ -51,6 +44,10 @@ def findFile(name):
 
 
 if __name__ == "__main__":
+    import csv
+    from pathlib import Path
+
+    R = 7099
     counts_a = countTriads(readCsvEdges(findFile(f"department_A_R{R}.csv")))
     counts_b = countTriads(readCsvEdges(findFile(f"department_B_R{R}.csv")))
 
@@ -66,4 +63,3 @@ if __name__ == "__main__":
         for k in range(13):
             writer.writerow([k + 1, counts_a[k], counts_b[k]])
     print("Saved:", out.name)
-
