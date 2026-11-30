@@ -18,3 +18,12 @@ def isLinked(edges, nodes):
             if (nodes[left], nodes[right]) in edges or (nodes[right], nodes[left]) in edges:
                 count = count + 1
     return count >= 2
+
+def testShapes():
+    assert triad_class(1, 2, 3, {(1, 2), (1, 3)}) == 1 
+    assert triad_class(1, 2, 3, {(1, 2), (2, 3)}) == 2  
+    assert triad_class(1, 2, 3, {(1, 3), (2, 3)}) == 4  
+    assert triad_class(1, 2, 3, {(1, 2), (2, 3), (3, 1)}) == 9 
+    full = {(1, 2), (2, 1), (1, 3), (3, 1), (2, 3), (3, 2)}
+    assert triad_class(1, 2, 3, full) == 13 
+    print("OK: simple shapes")
