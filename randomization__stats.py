@@ -77,3 +77,20 @@ def analyze_department(edges, real_counts, count_fn, num_networks, attempts, see
         rows.append({"class": k + 1, "real": real_counts[k], "mean": mean,
                      "std": sigma, "z": z, "label": label_for(z)})
     return rows
+
+def print_table(title, rows):
+    print(title)
+    print("Class     Real       Mean       Std        Z  Result")
+    for r in rows:
+        print(f"{r['class']:5d} {r['real']:8d} {r['mean']:10.2f} {r['std']:9.2f} "
+              f"{r['z']:8.2f}  {r['label']}")
+    print()
+
+
+def save_table_csv(rows, path):
+    with open(path, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Class", "Real count", "Random mean", "Random std", "Z-score", "Result"])
+        for r in rows:
+            writer.writerow([r["class"], r["real"], round(r["mean"], 4),
+                             round(r["std"], 4), round(r["z"], 4), r["label"]])
