@@ -37,3 +37,12 @@ def randomize(edges, attempts, seed):
         edge_list[j] = (c, b)
 
     return edge_list
+
+def null_model_counts(edges, count_fn, num_networks, attempts, seed):
+    master = random.Random(seed)
+    all_counts = []
+    for _ in range(num_networks):
+        random_edges = randomize(edges, attempts, master.randrange(2 ** 32))
+        check_degrees(edges, random_edges)
+        all_counts.append(count_fn(random_edges))
+    return all_counts
