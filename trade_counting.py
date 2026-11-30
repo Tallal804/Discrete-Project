@@ -24,3 +24,9 @@ def countTriads(edges):
 
     return counts
     
+
+for a, b, c in combinations(nodes, 3):
+        try:
+            result[triad_class(a, b, c, edge_set) - 1] += 1
+        except ValueError:  # not connected
+            pass
