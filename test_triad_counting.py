@@ -26,3 +26,12 @@ def testOnce():
     r = countTriads(k4)
     assert sum(r) == 4 and r[12] == 4
     print("OK: every triad is counted exactly once")
+
+    if __name__ == "__main__":
+    testSimple()
+    testOnce()
+    testEdgeCases()
+    testInputOrder()
+    testRandomGraphs()
+    print()
+    print("All tests passed!")
