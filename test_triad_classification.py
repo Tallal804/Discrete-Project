@@ -60,3 +60,51 @@ def testErrors():
     except ValueError:
         pass
     print("OK: bad input gives an error")
+
+def testCounts():
+    nodes = [0, 1, 2]
+    groups = set()
+    linked = set()
+    for value in range(64):
+        edges = makeEdges(value, nodes)
+        smallest = 63
+        for first, second, third in permutations(nodes):
+            code = getCode(first, second, third, edges)
+            if code < smallest:
+                smallest = code
+        groups.add(smallest)
+        if isLinked(edges, nodes):
+            linked.add(smallest)
+
+    assert len(groups) == 16
+    assert len(linked) == 13  
+    assert sorted(linked) == sorted(TABLE)
+    print("OK: 64 codes -> 16 groups -> 13 connected groups")
+
+
+def showExample():
+    edges = {("b", "a"), ("a", "c"), ("c", "b")}
+
+    print()
+    print("HAND EXAMPLE: arrows b->a, a->c, c->b")
+    smallest = 63
+    for first, second, third in permutations(["a", "b", "c"]):
+        code = getCode(first, second, third, edges)
+        print("order", first, second, third, "-> code", code)
+        if code < smallest:
+            smallest = code
+    print("smallest code =", smallest)
+    print("class =", TABLE[smallest])
+    assert triad_class("a", "b", "c", edges) == 9
+
+
+if __name__ == "__main__":
+    testShapes()
+    testCodes()
+    testOrder()
+    testOthers()
+    testErrors()
+    testCounts()
+    showExample()
+    print()
+    print("All tests passed!")
