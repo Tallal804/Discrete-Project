@@ -15,3 +15,19 @@ def code(first, second, third, edges):
         if (nodes[start], nodes[end]) in edges:
             code = code + 2 ** bit
     return code
+
+
+def triad(a, b, c, edges):
+    if a == b or a == c or b == c:
+        raise ValueError("nodes must be different")
+
+    smallest = None
+    for first, second, third in permutations([a, b, c]):
+        code = code(first, second, third, edges)
+        if smallest is None or code < smallest:
+            smallest = code
+
+    if smallest not in TABLE:
+        raise ValueError("nodes not connected")
+
+    return TABLE[smallest]
