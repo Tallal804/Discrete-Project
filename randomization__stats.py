@@ -67,3 +67,13 @@ def label_for(z):
     if z < -2:
         return "anti-motif"
     return "-"
+
+def analyze_department(edges, real_counts, count_fn, num_networks, attempts, seed):
+    random_counts = null_model_counts(edges, count_fn, num_networks, attempts, seed)
+    rows = []
+    for k in range(13):
+        mean, sigma = mean_and_pstd([counts[k] for counts in random_counts])
+        z = z_score(real_counts[k], mean, sigma)
+        rows.append({"class": k + 1, "real": real_counts[k], "mean": mean,
+                     "std": sigma, "z": z, "label": label_for(z)})
+    return rows
