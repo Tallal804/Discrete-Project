@@ -40,3 +40,22 @@ for a, b, c in combinations(nodes, 3):
     r = countTriads(k4)
     assert sum(r) == 4 and r[12] == 4
     print("OK: every triad is counted exactly once")
+
+from pathlib import Path
+import gzip
+import csv
+def saveEdges(filename, edges):
+    with open(RESULTS_DIR / filename, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["sender", "receiver"])
+        writer.writerows(sorted(edges))
+        if __name__ == "__main__":
+    runProject()
+    if __name__ == "__main__":
+    testSimple()
+    testOnce()
+    testEdgeCases()
+    testInputOrder()
+    testRandomGraphs()
+    print()
+    print("All tests passed!")
