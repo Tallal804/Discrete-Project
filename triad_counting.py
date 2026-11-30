@@ -1,11 +1,23 @@
+   
+                                                   
+                                             
+   
+
 from collections import defaultdict
 
 from triad_classification import triad_class
 
 
 def countTriads(edges):
+       
+                               
+                                       
+                                       
+       
+                     
     edge_set = {(u, v) for u, v in edges if u != v}
 
+                                     
     neighbors = defaultdict(set)
     for u, v in edge_set:
         neighbors[u].add(v)
@@ -13,12 +25,16 @@ def countTriads(edges):
 
     counts = [0] * 13
 
+                                                                
     for v in neighbors:
         nbrs = sorted(neighbors[v])
         for i in range(len(nbrs)):
             for j in range(i + 1, len(nbrs)):
                 u, w = nbrs[i], nbrs[j]
 
+                                       
+                                             
+                                                                                       
                 closed = (u, w) in edge_set or (w, u) in edge_set
                 if closed and v > min(u, w):
                     continue
@@ -26,6 +42,13 @@ def countTriads(edges):
                 counts[triad_class(u, v, w, edge_set) - 1] += 1
 
     return counts
+
+
+                                                                        
+                                         
+                              
+                                                   
+                                                                        
 
 def readCsvEdges(path):
     import csv

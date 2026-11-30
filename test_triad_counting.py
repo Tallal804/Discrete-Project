@@ -1,3 +1,4 @@
+                                 
 
 import random
 from itertools import combinations
@@ -7,26 +8,32 @@ from triad_counting import countTriads
 
 
 def bruteForce(edges):
+                                         
     edge_set = set(edges)
     nodes = sorted({x for edge in edge_set for x in edge})
     result = [0] * 13
     for a, b, c in combinations(nodes, 3):
         try:
             result[triad_class(a, b, c, edge_set) - 1] += 1
-        except ValueError: 
+        except ValueError:                 
             pass
     return result
 
 
 def testSimple():
+                    
     r = countTriads([(1, 2), (2, 3)])
     assert len(r) == 13 and sum(r) == 1 and r[1] == 1
+                         
     r = countTriads([(1, 2), (1, 3)])
     assert sum(r) == 1 and r[0] == 1
+                           
     r = countTriads([(1, 3), (2, 3)])
     assert sum(r) == 1 and r[3] == 1
+                     
     r = countTriads([(1, 2), (2, 3), (3, 1)])
     assert sum(r) == 1 and r[8] == 1
+                          
     full = [(1, 2), (2, 1), (2, 3), (3, 2), (1, 3), (3, 1)]
     r = countTriads(full)
     assert sum(r) == 1 and r[12] == 1
@@ -34,7 +41,9 @@ def testSimple():
 
 
 def testOnce():
+                    
     assert sum(countTriads([(1, 2), (1, 3), (1, 4)])) == 3
+                                            
     nodes = [1, 2, 3, 4]
     k4 = [(a, b) for a in nodes for b in nodes if a != b]
     r = countTriads(k4)
@@ -44,8 +53,8 @@ def testOnce():
 
 def testEdgeCases():
     assert countTriads([]) == [0] * 13
-    assert countTriads([(1, 2), (3, 4)]) == [0] * 13     
-    assert countTriads([(1, 2)]) == [0] * 13             
+    assert countTriads([(1, 2), (3, 4)]) == [0] * 13                     
+    assert countTriads([(1, 2)]) == [0] * 13                            
     assert countTriads([(1, 1), (1, 2), (1, 3)]) == countTriads([(1, 2), (1, 3)])
     print("OK: empty graph, disconnected edges, self-loops")
 
