@@ -117,4 +117,23 @@ def getSubgraph(edges, departments, selected_dept):
         if source in nodes and target in nodes
     ]
 
-    return nodes, subgraph
+    return nodes, subgraph   # Save department edges
+def saveEdges(edges, path):
+    with open(path, "w") as file:
+        for source, target in edges:
+            file.write(f"{source} {target}\n")
+
+
+def saveNodes(nodes, path):
+    with open(path, "w") as file:
+        for node in sorted(nodes):
+            file.write(f"{node}\n")
+
+def saveParams(path, ranked, dept_a, dept_b):
+    with open(path, "w") as file:
+        file.write(f"Group R: {R}\n")
+        file.write(f"Random networks: {RANDOM_NETWORKS}\n")
+        file.write(f"Swap multiplier: {SWAP_MULTIPLIER}\n")
+        file.write(f"Seed: {SEED}\n")
+        file.write(f"Department A: {dept_a}\n")
+        file.write(f"Department B: {dept_b}\n")
