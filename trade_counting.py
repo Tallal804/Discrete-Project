@@ -24,3 +24,19 @@ def countTriads(edges):
         for i in range(len(nbrs)):
             for j in range(i + 1, len(nbrs)):
                 u, w = nbrs[i], nbrs[j]
+
+                  closed = (u, w) in edge_set or (w, u) in edge_set
+                if closed and v > min(u, w):
+                    continue
+
+                counts[triad_class(u, v, w, edge_set) - 1] += 1
+
+    return counts
+
+
+def readCsvEdges(path):
+    """Read a department edge CSV (columns: sender, receiver)."""
+    with open(path, newline="", encoding="utf-8") as file:
+        return [(int(row["sender"]), int(row["receiver"]))
+                for row in csv.DictReader(file)]
+
