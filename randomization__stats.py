@@ -11,3 +11,29 @@ def check_degrees(old_edges, new_edges):
         return out_deg, in_deg
 
     assert degrees(old_edges) == degrees(new_edges), "a degree changed"
+
+def randomize(edges, attempts, seed):
+    rng = random.Random(seed)
+    edge_list = list(edges)       
+    edge_set = set(edge_list)     
+    m = len(edge_list)
+    if m < 2:
+        return edge_list
+
+    for _ in range(attempts):
+        i = rng.randrange(m)
+        j = rng.randrange(m)
+        a, b = edge_list[i]
+        c, d = edge_list[j]
+        
+        if i == j or a == d or c == b:
+            continue
+        if (a, d) in edge_set or (c, b) in edge_set:
+            continue
+        
+        edge_set -= {(a, b), (c, d)}
+        edge_set |= {(a, d), (c, b)}
+        edge_list[i] = (a, d)
+        edge_list[j] = (c, b)
+
+    return edge_list
