@@ -30,3 +30,13 @@ for a, b, c in combinations(nodes, 3):
             result[triad_class(a, b, c, edge_set) - 1] += 1
         except ValueError:  # not connected
             pass
+
+        def testOnce():
+    # star: 3 triads
+    assert sum(countTriads([(1, 2), (1, 3), (1, 4)])) == 3
+    # 4 nodes all mutual: 4 triads, Class 13
+    nodes = [1, 2, 3, 4]
+    k4 = [(a, b) for a in nodes for b in nodes if a != b]
+    r = countTriads(k4)
+    assert sum(r) == 4 and r[12] == 4
+    print("OK: every triad is counted exactly once")
