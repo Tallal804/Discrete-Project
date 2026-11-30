@@ -18,3 +18,20 @@ def test_degrees_kept():
         g = make_graph(30, 120, seed)
         check_degrees(g, randomize(g, 10 * len(g), seed))
     print("OK: degrees are kept")
+
+
+def test_graph_changes_and_input_unchanged():
+    g = make_graph(30, 120, 1)
+    copy = list(g)
+    new = randomize(g, 1000, 5)
+    assert set(new) != set(g)
+    assert g == copy
+    print("OK: graph changes, input list is not modified")
+
+
+def test_seed():
+    g = make_graph(30, 120, 2)
+    assert randomize(g, 500, 7) == randomize(g, 500, 7)
+    assert randomize(g, 500, 7) != randomize(g, 500, 8)
+    assert randomize(g, 0, 7) == g
+    print("OK: same seed gives same graph, 0 attempts changes nothing")
