@@ -77,3 +77,44 @@ def cleanEmails(edges):
             cleaned.add((source, target))
 
     return sorted(cleaned)
+
+def getPair(ranked):
+    pairs = []
+
+    for i in range(20):
+        for j in range(i + 1, 20):
+            pairs.append((ranked[i][0], ranked[j][0]))
+
+    pair_index = R % 190
+    return pairs[pair_index]
+
+
+def rankDepts(edges, departments):
+    counts = {}
+
+    for dept in departments.values():
+        counts[dept] = 0
+
+    for source, target in edges:
+        if source in departments and target in departments:
+            if departments[source] == departments[target]:
+                dept = departments[source]
+                counts[dept] += 1
+
+    ranked = sorted(counts.items(), key=lambda x: (-x[1], x[0]))
+    return ranked
+
+
+def getSubgraph(edges, departments, selected_dept):
+    nodes = {
+        node for node, dept in departments.items()
+        if dept == selected_dept
+    }
+
+    subgraph = [
+        (source, target)
+        for source, target in edges
+        if source in nodes and target in nodes
+    ]
+
+    return nodes, subgraph
