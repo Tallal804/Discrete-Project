@@ -10,3 +10,11 @@ def makeEdges(code, nodes):
             start, end = ARROWS[bit]
             edges.add((nodes[start], nodes[end]))
     return edges
+
+def isLinked(edges, nodes):
+    count = 0
+    for left in range(3):
+        for right in range(left + 1, 3):
+            if (nodes[left], nodes[right]) in edges or (nodes[right], nodes[left]) in edges:
+                count = count + 1
+    return count >= 2
