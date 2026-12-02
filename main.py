@@ -1,3 +1,10 @@
+# R = 976 + 3023 + 8 + 3092 = 7099
+# Pair number = 7099 mod 190 = 69, which is (3, 19)
+# Department A = department 21, Department B = department 20
+# Random networks = 20 + (7099 mod 31) = 20
+# Swap attempts = (5 + (7099 mod 6)) x edges = 6 x edges
+# Random seed = 7099
+
 
 from pathlib import Path
 import gzip
@@ -14,7 +21,7 @@ from randomization_stats import analyzeDept, showTable, saveTable
                 
                                                               
 
-ROLL_NUMBERS = ["25I-0976", "25I-3023", "I24-0008", "25K-3092"]
+ROLL_NUMBERS = ["25I-0976", "25I-3023", "24I-0008", "25K-3092"]
 SECTION = "A"
 
                
