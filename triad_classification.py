@@ -9,7 +9,6 @@ TABLE = {
     23: 8, 25: 9, 27: 10, 30: 11, 31: 12, 63: 13,
 }
 
-
            
 def getCode(first, second, third, edges):
     nodes = [first, second, third]
